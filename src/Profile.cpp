@@ -2681,9 +2681,13 @@ std::string Profile::MakeFileNameNoExtension(
 
 std::string Profile::GetCustomSongsGroupNamePrefix() const {
   std::string group_name = THEME->GetString("Profile", "ProfileCustomSongs");
+  size_t pos = group_name.find("%s");
+  if (pos == std::string::npos) {
+    return GetDisplayNameOrHighScoreName() + "'s Songs";
+  }
 
   return group_name.replace(
-      group_name.find("%s"), sizeof("%s") - 1, GetDisplayNameOrHighScoreName());
+      pos, sizeof("%s") - 1, GetDisplayNameOrHighScoreName());
 }
 
 bool Profile::IsCustomSongGroup(std::string song_group) const {
