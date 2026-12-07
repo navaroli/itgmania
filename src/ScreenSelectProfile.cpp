@@ -22,6 +22,10 @@ void ScreenSelectProfile::Init() {
   FOREACH_PlayerNumber(p) {
     // no selection initially
     selected_profiles_[p] = -1;
+    // Unlock any previously locked card so Fast Profile Switch (from
+    // ScreenSelectMusic) can remove, swap, or newly insert a USB/NFC card
+    // without getting stuck in MemoryCardState_Removed / Error / TooLate.
+    MEMCARDMAN->UnlockCard(p);
   }
   tracking_repeating_input_ = GameButton_Invalid;
   ScreenWithMenuElements::Init();
