@@ -67,6 +67,7 @@ class HidDevice {
   bool FoundOnce();
 
   int Read(unsigned char* data, size_t length);
+  int GetFeatureReport(unsigned char* data, size_t length);
   HidResults Write(const unsigned char* data, size_t length);
 };
 
