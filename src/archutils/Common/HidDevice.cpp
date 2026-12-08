@@ -190,6 +190,24 @@ int HidDevice::Read(unsigned char* data, size_t length) {
   return result;
 }
 
+int HidDevice::GetFeatureReport(unsigned char* data, size_t length) {
+  if (!CheckConnection()) {
+    return NotConnected;
+  }
+
+  int result = hid_get_feature_report(handle_, data, length);
+
+  if (result == -1) {
+    LOG->Warn(
+        "HidDevice 0x%04x:0x%04x %d get_feature_report failed. Fail reason %ls",
+        found_device_info_.vid_, found_device_info_.pid_,
+        found_device_info_.interface_num_, GetError());
+    Close();
+  }
+
+  return result;
+}
+
 HidResults HidDevice::Write(const unsigned char* data, size_t length) {
   if (!CheckConnection()) {
     return NotConnected;

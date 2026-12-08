@@ -245,10 +245,12 @@ source_group("Arch Specific\\\\Lights"
              ${SMDATA_ARCH_LIGHTS_HPP})
 
 list(APPEND SMDATA_ARCH_INPUT_SRC "arch/InputHandler/InputHandler.cpp"
+            "arch/InputHandler/InputHandler_BrokeIO.cpp"
             "arch/InputHandler/InputHandler_PumpHID.cpp"
             "arch/InputHandler/InputHandler_SnekConfig.cpp"
             "arch/InputHandler/InputHandler_MonkeyKeyboard.cpp")
 list(APPEND SMDATA_ARCH_INPUT_HPP "arch/InputHandler/InputHandler.h"
+            "arch/InputHandler/InputHandler_BrokeIO.h"
             "arch/InputHandler/InputHandler_PumpHID.h"
             "arch/InputHandler/InputHandler_SnekConfig.h"
             "arch/InputHandler/InputHandler_MonkeyKeyboard.h")
