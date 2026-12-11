@@ -1,6 +1,10 @@
 #include "MemoryCardDriverThreaded_Folder.h"
 
 #include <sys/stat.h>
+#if !defined(_WIN32)
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 
 #include <cerrno>
 #include <cstdlib>
@@ -95,7 +99,23 @@ bool MemoryCardDriverThreaded_Folder::Mount(UsbStorageDevice* device) {
 }
 
 void MemoryCardDriverThreaded_Folder::Unmount(UsbStorageDevice* device) {
-  return;
+#if defined(__linux__)
+  // Flush the backing filesystem (ext4 NFC profile dir or mounted FAT32 USB)
+  // immediately after profile writes, matching MemoryCardDriverThreaded_Linux.
+  if (device && !device->os_mount_dir_.empty()) {
+    int fd = open(device->os_mount_dir_.c_str(), O_RDONLY | O_DIRECTORY);
+    if (fd != -1) {
+      syncfs(fd);
+      close(fd);
+      return;
+    }
+  }
+  sync();
+#elif !defined(_WIN32)
+  sync();
+#else
+  (void)device;
+#endif
 }
 
 /*

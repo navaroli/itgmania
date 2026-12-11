@@ -1527,7 +1527,9 @@ bool Profile::SaveStatsXmlToDir(std::string dir, bool sign_data) const {
   {
     std::string error;
     RageFile f;
-    if (!f.Open(fn, RageFile::WRITE)) {
+    // Use SLOW_FLUSH (fsync file + parent dir around atomic rename) so an
+    // abrupt cabinet power-off cannot leave a 0-byte Stats.xml on ext4/NVMe.
+    if (!f.Open(fn, RageFile::WRITE | RageFile::SLOW_FLUSH)) {
       LuaHelpers::ReportScriptErrorFmt(
           "Couldn't open %s for writing: %s", fn.c_str(), f.GetError().c_str());
       return false;
