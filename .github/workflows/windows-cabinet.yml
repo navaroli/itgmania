@@ -1,0 +1,56 @@
+name: Windows Cabinet Build
+
+on:
+  push:
+    branches:
+      - cabinet
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        uses: $/.github/actions/setup-env
+        with:
+          os: windows-2022
+          ccache: 'false'
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DWITH_FULL_RELEASE=Off -DWITH_NIGHTLY_RELEASE=On
+          -DWITH_CLUB_FANTASTIC=Off
+          ${{ env.CMAKE_FLAGS }}
+
+      - name: Build installer and binary
+        run: cmake --build build --config Release ${{ env.CMAKE_BUILD_FLAGS }} --target package
+
+      - name: Run unit tests
+        run: cmake --build build --config Release ${{ env.CMAKE_BUILD_FLAGS }} --target run-tests
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ITGmania-cabinet-${{ github.sha }}-windows-installer
+          path: ${{ env.ARTIFACT_PATH }}
+          archive: false
+
+      - name: Upload Windows Program directory (binary + DLLs)
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ITGmania-cabinet-${{ github.sha }}-windows-program
+          path: Program/

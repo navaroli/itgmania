@@ -27,6 +27,11 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@v7.0.1'
+    '.github/workflows/windows-cabinet.yml':
+        - 'actions/cache@v5.1.0'
+        - 'actions/checkout@v7.0.1'
+        - 'actions/upload-artifact@v7.0.2'
+        - 'microsoft/setup-msbuild@v3.0.0'
 dependencies:
     'actions/attest@v4.2.2':
         ref: 'v4.2.2'
